@@ -1,5 +1,6 @@
 import { Star, Pill, Syringe, HeartPulse, Leaf, Baby, Thermometer, ShieldPlus, Droplets, Bandage, Activity } from 'lucide-react';
 import { X } from 'lucide-react';
+import { useState } from 'react';
 
 const CATEGORY_STYLE = {
   'Pain Relief': ['#f97316', '#fb923c', Thermometer],
@@ -18,10 +19,17 @@ export function categoryStyle(cat) {
   return CATEGORY_STYLE[cat] || ['#0d9488', '#2dd4bf', Pill];
 }
 
-// Shows the uploaded medicine photo, or a colourful category illustration when there is none.
+// Keep the existing category illustration for missing or unavailable photos.
 export function MedImage({ src, category, name, size = 'md' }) {
+  const [failedSrc, setFailedSrc] = useState(null);
   const [a, b, Icon] = categoryStyle(category);
-  if (src) return <div className={`med-img ${size}`}><img src={src} alt={name} loading="lazy" /></div>;
+  if (src && src !== failedSrc) {
+    return (
+      <div className={`med-img ${size}`}>
+        <img key={src} src={src} alt={name} loading="lazy" onError={() => setFailedSrc(src)} />
+      </div>
+    );
+  }
   return (
     <div className={`med-img ${size} placeholder`} style={{ background: `linear-gradient(135deg, ${a}22, ${b}44)` }}>
       <div className="med-img-icon" style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}>

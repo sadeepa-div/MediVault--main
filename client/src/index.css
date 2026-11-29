@@ -194,7 +194,7 @@ input[type='checkbox'], input[type='radio'] { width: auto; accent-color: var(--t
 
 /* ===== Medicine images ===== */
 .med-img { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: var(--line-2); }
-.med-img img { width: 100%; height: 100%; object-fit: cover; }
+.med-img img { width: 100%; height: 100%; object-fit: contain; }
 .med-img.placeholder { flex-direction: column; gap: 8px; align-content: center; }
 .med-img-icon { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0, 0, 0, .12); transform: rotate(-6deg); }
 .med-img-label { font-weight: 800; font-size: 14px; opacity: .85; max-width: 80%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

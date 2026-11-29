@@ -37,50 +37,63 @@ A web app that connects people with pharmacies so they can find and order medici
 
 ## Setup
 
-You need **Node.js 18+** and **MySQL 8**.
+Use **Node.js 24 LTS** and **MySQL 8**.
 
-### 1. Create the database
+### 1. Initialize MySQL
 
-```bash
-mysql -u root -p < database/schema.sql
-mysql -u root -p medi_vault < database/seed.sql
+Run these commands in PowerShell from the repository root. MySQL prompts for the password.
+
+```powershell
+$mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
+Get-Service MySQL80
+& $mysql --protocol=TCP -h localhost -P 3306 -u root -p --execute="source database/schema.sql"
 ```
 
-(In MySQL Workbench you can open and run the two files in the same order.)
+The schema creates missing tables and preserves existing data. For a fresh database, optionally load the bundled demo data once. The seed uses fixed IDs and is intended for an empty database.
 
-The seed data adds 5 pharmacies (2 waiting for approval), 47 medicines, 70 sample orders over the last 45 days and some feedback, so the dashboards have something to show.
+```powershell
+& $mysql --protocol=TCP -h localhost -P 3306 -u root -p --execute="source database/seed.sql" medi_vault
+```
+
+To add the licensed demo packaging photos, run the following after seeding. It fills empty image references for matching products and preserves owner uploads.
+
+```powershell
+& $mysql --protocol=TCP -h localhost -P 3306 -u root -p --execute="source database/medicine-images.sql" medi_vault
+```
+
+See [Medicine image credits and inventory](client/public/medicine-images/credits.md) for sources and regional packaging details. Vite copies the bundled images into the production build. For container deployments, include the client build and persist the server's `uploads` directory for owner-uploaded images.
 
 ### 2. Configure and start the API
 
-```bash
-cd server
-cp .env.example .env      # then put your MySQL password in .env
-npm install
-npm run dev               # http://localhost:5000
+```powershell
+if (-not (Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+notepad.exe server/.env
+npm.cmd ci --prefix server
+npm.cmd run server
 ```
+
+Set the MySQL account details and a private JWT secret in `server/.env`, then save before starting the API. Quote a dotenv value if it contains a literal `#`. The API runs at http://localhost:5000.
 
 ### 3. Start the React app
 
-In a second terminal:
+In a second PowerShell terminal from the repository root:
 
-```bash
-cd client
-npm install
-npm run dev               # http://localhost:5173
+```powershell
+npm.cmd ci --prefix client
+npm.cmd run client
 ```
 
 Open http://localhost:5173.
 
 ### Demo logins
 
-| Role | Username | Password |
-|---|---|---|
-| Admin | `admin` | `admin123` |
-| Pharmacy owner | `cityhealth`, `lifecare`, `wellness` | `owner123` |
-| Owner waiting for approval | `greenleaf`, `medplus` | `owner123` |
-| Customer | `nimal`, `kasuni`, `ruwan` | `user123` |
+Use the **Customer**, **Pharmacy owner**, or **Admin** demo button on the login page, then submit the form.
 
-The login page also has one-click demo buttons.
+| Role | Username | Page |
+|---|---|---|
+| Customer | `nimal` | `/orders` |
+| Pharmacy owner | `cityhealth` | `/owner` |
+| Admin | `admin` | `/admin` |
 
 ### Production build
 

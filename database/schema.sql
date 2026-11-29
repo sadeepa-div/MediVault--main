@@ -1,14 +1,12 @@
 -- Medi_vault database schema (MySQL 8.0+)
 SET NAMES utf8mb4;
--- Run:  mysql -u root -p < database/schema.sql
 
-DROP DATABASE IF EXISTS medi_vault;
-CREATE DATABASE medi_vault CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS medi_vault CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE medi_vault;
 
 -- Everyone who can log in: customers, pharmacy owners and admins.
 -- Owners start as 'pending' and can only log in after an admin approves them.
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   role          ENUM('customer','owner','admin') NOT NULL DEFAULT 'customer',
   username      VARCHAR(50)  NOT NULL UNIQUE,
@@ -25,7 +23,7 @@ CREATE TABLE users (
 );
 
 -- One pharmacy (shop) per owner.
-CREATE TABLE pharmacies (
+CREATE TABLE IF NOT EXISTS pharmacies (
   id                INT AUTO_INCREMENT PRIMARY KEY,
   owner_id          INT NOT NULL UNIQUE,
   name              VARCHAR(120) NOT NULL,
@@ -45,7 +43,7 @@ CREATE TABLE pharmacies (
   CONSTRAINT fk_pharmacy_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE medicines (
+CREATE TABLE IF NOT EXISTS medicines (
   id                    INT AUTO_INCREMENT PRIMARY KEY,
   pharmacy_id           INT NOT NULL,
   name                  VARCHAR(120) NOT NULL,
@@ -64,7 +62,7 @@ CREATE TABLE medicines (
   INDEX idx_med_name (name)
 );
 
-CREATE TABLE cart_items (
+CREATE TABLE IF NOT EXISTS cart_items (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   user_id     INT NOT NULL,
   medicine_id INT NOT NULL,
@@ -75,7 +73,7 @@ CREATE TABLE cart_items (
 );
 
 -- A checkout creates one order per pharmacy in the cart.
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
   id               INT AUTO_INCREMENT PRIMARY KEY,
   customer_id      INT NOT NULL,
   pharmacy_id      INT NOT NULL,
@@ -91,7 +89,7 @@ CREATE TABLE orders (
   CONSTRAINT fk_order_pharmacy FOREIGN KEY (pharmacy_id) REFERENCES pharmacies(id)
 );
 
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   order_id      INT NOT NULL,
   medicine_id   INT,
@@ -102,7 +100,7 @@ CREATE TABLE order_items (
   CONSTRAINT fk_item_med   FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE SET NULL
 );
 
-CREATE TABLE feedback (
+CREATE TABLE IF NOT EXISTS feedback (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   user_id     INT NOT NULL,
   pharmacy_id INT NOT NULL,
@@ -115,7 +113,7 @@ CREATE TABLE feedback (
   CONSTRAINT fk_fb_med FOREIGN KEY (medicine_id) REFERENCES medicines(id) ON DELETE SET NULL
 );
 
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   user_id    INT NOT NULL,
   type       VARCHAR(30) NOT NULL,   -- order, feedback, stock, account
