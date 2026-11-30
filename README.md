@@ -172,7 +172,7 @@ Open http://localhost:5173.
 
 ### Demo logins
 
-Use the **Customer**, **Pharmacy owner**, or **Admin** demo button on the login page, then submit the form.
+Use the **Customer**, **Pharmacy owner**, or **Use default admin account** button on the login page, then submit the form.
 
 | Role | Username | Page |
 |---|---|---|
