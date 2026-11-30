@@ -1,0 +1,5 @@
+services:
+  db:
+    volumes:
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/medicine-images.sql:/docker-entrypoint-initdb.d/03-medicine-images.sql:ro

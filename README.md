@@ -35,6 +35,89 @@ A web app that connects people with pharmacies so they can find and order medici
 - Overall sales analysis for all medicine across all pharmacies: revenue over time, revenue by pharmacy, leaderboard, sales by category, top-selling medicines
 - User list
 
+## Deploy with Docker on Linux
+
+Use the Computer Center's approved Docker Engine and Compose plugin. Confirm that your account can use Docker and that SSH local forwarding is enabled. Use Docker Engine 28 or newer for loopback publishing on a shared network. Localhost limits access to the server itself, where other local users can still connect to the app. Access to a shared Docker daemon can also expose container settings and volumes, so use the Computer Center's approved isolation before storing sensitive data. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Docker daemon security](https://docs.docker.com/engine/security/)
+
+### Configure and start
+
+From the repository root, create the deployment configuration if `.env` is absent:
+
+```sh
+docker compose version
+(umask 077; cp -n .env.example .env)
+chmod 600 .env
+openssl rand -hex 32
+openssl rand -hex 32
+${EDITOR:-vi} .env
+```
+
+Put the two independently generated values in `MEDIVAULT_DB_PASSWORD` and `MEDIVAULT_JWT_SECRET`. Compose requires both values, and the startup checks require 64 hexadecimal characters and distinct secrets. The root `.env` configures Compose. `server/.env` is for running Node directly. Keep both private.
+
+Set `MEDIVAULT_PORT` to an unused host port such as `15000`. Express serves the frontend and API through `127.0.0.1` on that port. MySQL listens on the Compose network. For a new deployment, set a unique `COMPOSE_PROJECT_NAME`, such as `medivault-yourusername`. For an existing deployment, run `docker compose ls` and retain its project name so Compose reuses the existing volumes. Follow the credential migration steps below before recreating containers with a new database password.
+
+```sh
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps
+curl -fsS http://127.0.0.1:15000/api/health
+curl -fsS -o /dev/null http://127.0.0.1:15000/
+```
+
+Substitute your chosen host port in the commands. Both services should show `healthy`, and the API should return `{"ok":true}`. The app health check exercises HTTP and a database query. The database check uses the app's MySQL account and a table created at the end of the schema. To check upload permissions as the app user, run `docker compose exec app sh -ec 'id; ls -ld uploads; test -w uploads'`. The image creates the upload directory for the `node` user, and Docker copies that directory into a fresh named volume. Existing upload volumes retain their ownership. The official MySQL entrypoint initializes the database directory and manages its ownership. [Docker volumes](https://docs.docker.com/engine/storage/volumes/) · [Official MySQL image](https://hub.docker.com/_/mysql)
+
+### Connect from your laptop
+
+Run this on your laptop, using your SSH login and the host port you set on the server:
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:15000:127.0.0.1:15000 student@computer-center.example.edu
+```
+
+Keep the SSH session open and visit `http://127.0.0.1:15000`. If the port is occupied on your laptop, change the first `15000` and use that port in your browser. The second `15000` must match `MEDIVAULT_PORT` on the server.
+
+### Database initialization and demo accounts
+
+MySQL runs the schema on an empty database volume. Create the first administrator by registering a dedicated customer account through the app, then use the database console below to promote that account. Substitute its exact username and sign in again to receive a token with the admin role.
+
+```sh
+docker compose exec db env MYSQL_HISTFILE=/dev/null mysql -u medivault -p medi_vault
+```
+
+```sql
+UPDATE users SET role = 'admin'
+WHERE username = 'your-admin-username' AND role = 'customer' AND status = 'approved';
+```
+
+For an isolated local demo with a fresh project and volume, use `docker compose -f compose.yaml -f compose.demo.yaml up -d --build --wait`. The demo files run after the schema in filename order. They install sample data, public passwords for privileged and regular accounts, and photo references. The login page retains its demo buttons. Those credentials only work if the database contains matching accounts.
+
+If an existing database came from the original Docker setup, assume it contains the demo accounts. Review `admin`, `cityhealth`, `lifecare`, `wellness`, `greenleaf`, `medplus`, `nimal`, `kasuni`, and `ruwan` before using it on the shared host. Use the database console to set `status = 'rejected'` for confirmed demo accounts, or replace their password hashes with bcrypt hashes of unique passwords if the accounts are still needed. Create a private admin account and rotate the JWT secret so any existing demo tokens stop working. Omitting the demo override affects future initialization only. Existing rows remain in place.
+
+### Update and troubleshoot
+
+For an existing deployment, back up MySQL and uploads before updating. These commands create a private backup directory and read the running containers:
+
+```sh
+umask 077
+backup_dir=$(mktemp -d ./medivault-backup.XXXXXX)
+docker compose exec -T db sh -ec 'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --single-transaction --no-tablespaces --set-gtid-purged=OFF -u "$MYSQL_USER" "$MYSQL_DATABASE"' > "$backup_dir/database.sql"
+docker compose exec -T app tar -C /app/server/uploads -czf - . > "$backup_dir/uploads.tar.gz"
+```
+
+Keep the backups outside version control. If migrating from the old password or rotating it, set the new values in `.env` while the old containers are still running. Stop the app with `docker compose stop app`, then open the database console shown above with the **current MySQL password**. Run `ALTER USER 'medivault'@'%' IDENTIFIED BY 'your-new-generated-password';` using the new value from `.env`. Recreate the services afterward. MySQL applies `MYSQL_PASSWORD` only when initializing an empty volume. Changing just the environment value leaves the existing database account password in place. A new JWT secret requires users to sign in again.
+
+```sh
+git pull --ff-only
+docker compose pull db
+docker compose up -d --build --wait
+docker compose ps -a
+docker compose logs --tail=100 app db
+```
+
+If an update requires credential migration, pull the code before applying the `.env` and SQL changes, then resume at `docker compose pull db`. For a port conflict, run `ss -ltn 'sport = :15000'`, choose a free port in `.env`, and rerun `docker compose up -d --wait`. For database health failures, check the MySQL logs and confirm the configured app password matches the existing MySQL account. MySQL initialization logs can include the generated root password. Redact logs before sharing them. If initialization stopped midway, inspect the schema and back up the volume before applying any missing SQL. Startup scripts run only on an empty volume.
+
+If uploads are unwritable, inspect their ownership and the app user's ID with the upload check above. Ask the volume owner or Docker administrator to correct ownership to match that UID and GID. Use `docker compose stop` to stop the services while preserving the containers and volumes. Keep the `mysql-data` and `uploads` volumes during updates and recovery.
+
 ## Setup
 
 Use **Node.js 24 LTS** and **MySQL 8**.
