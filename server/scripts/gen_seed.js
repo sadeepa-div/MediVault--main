@@ -10,9 +10,8 @@ out.push('-- Medi_vault seed data. Run after schema.sql:  mysql -u root -p medi_
 out.push('-- Logins: admin/admin123 · owners (cityhealth, lifecare, wellness)/owner123, pending approval (greenleaf, medplus)/owner123 · customers (nimal, kasuni, ruwan)/user123');
 out.push('SET NAMES utf8mb4;');
 out.push('USE medi_vault;');
-const A = h('admin123'), O = h('owner123'), U = h('user123');
+const O = h('owner123'), U = h('user123');
 const users = [
-  [1,'admin','admin','admin@medivault.lk',A,'System Admin','0771234567',null,null,null,'approved'],
   [2,'owner','cityhealth','sunil@cityhealth.lk',O,'Sunil Perera','0712345678','1980-04-12','198010304567','12 Galle Rd, Colombo 03','approved'],
   [3,'owner','lifecare','dilani@lifecare.lk',O,'Dilani Fernando','0723456789','1985-09-22','198526604321','45 Peradeniya Rd, Kandy','approved'],
   [4,'owner','wellness','ashan@wellness.lk',O,'Ashan Jayasuriya','0754567890','1990-01-05','199000505678','8 Main St, Negombo','approved'],

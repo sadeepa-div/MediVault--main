@@ -3,7 +3,6 @@
 SET NAMES utf8mb4;
 USE medi_vault;
 INSERT INTO users (id,role,username,email,password_hash,full_name,phone,birthday,id_no,address,status) VALUES
-(1,'admin','admin','admin@medivault.lk','$2b$10$SeGcbiG4HKlGueUq9PhMmufl4.cUO2VC9RjtZOENVs4E2tLHRBST6','System Admin','0771234567',NULL,NULL,NULL,'approved'),
 (2,'owner','cityhealth','sunil@cityhealth.lk','$2b$10$mHMw0IvNH70y2qzwpRsebedUWYuxvM6Q2KARleYhI6.wPwt7CZJQm','Sunil Perera','0712345678','1980-04-12','198010304567','12 Galle Rd, Colombo 03','approved'),
 (3,'owner','lifecare','dilani@lifecare.lk','$2b$10$mHMw0IvNH70y2qzwpRsebedUWYuxvM6Q2KARleYhI6.wPwt7CZJQm','Dilani Fernando','0723456789','1985-09-22','198526604321','45 Peradeniya Rd, Kandy','approved'),
 (4,'owner','wellness','ashan@wellness.lk','$2b$10$mHMw0IvNH70y2qzwpRsebedUWYuxvM6Q2KARleYhI6.wPwt7CZJQm','Ashan Jayasuriya','0754567890','1990-01-05','199000505678','8 Main St, Negombo','approved'),

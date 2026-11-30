@@ -123,3 +123,13 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- Default administrator. The bcrypt hash is for admin123.
+-- Preserve existing accounts and any password changes when reapplying the schema.
+INSERT INTO users (role, username, email, password_hash, full_name, phone, status)
+SELECT 'admin', 'admin', 'admin@medivault.lk',
+       '$2b$10$SeGcbiG4HKlGueUq9PhMmufl4.cUO2VC9RjtZOENVs4E2tLHRBST6',
+       'System Admin', '0771234567', 'approved'
+WHERE NOT EXISTS (
+  SELECT 1 FROM users WHERE username = 'admin' OR email = 'admin@medivault.lk'
+);

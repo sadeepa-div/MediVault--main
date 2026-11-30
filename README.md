@@ -78,7 +78,9 @@ Keep the SSH session open and visit `http://127.0.0.1:15000`. If the port is occ
 
 ### Database initialization and demo accounts
 
-MySQL runs the schema on an empty database volume. Create the first administrator by registering a dedicated customer account through the app, then use the database console below to promote that account. Substitute its exact username and sign in again to receive a token with the admin role.
+MySQL runs the schema on an empty database volume. The schema creates the default administrator `admin` with password `admin123`, even without demo data. For an isolated local install, use those credentials to sign in. On a shared host, start only MySQL with `docker compose up -d --wait db` and use the database console below to replace the default administrator's `password_hash` with a bcrypt hash of a unique password before starting the app. Existing Docker volumes keep their current accounts and passwords because Compose initialization only runs on an empty volume.
+
+To use a separate private administrator, register a dedicated customer account through the app, then use the database console to promote it. Substitute its exact username and sign in again to receive a token with the admin role. You can then reject the default administrator account.
 
 ```sh
 docker compose exec db env MYSQL_HISTFILE=/dev/null mysql -u medivault -p medi_vault
@@ -176,7 +178,7 @@ Use the **Customer**, **Pharmacy owner**, or **Admin** demo button on the login 
 |---|---|---|
 | Customer | `nimal` | `/orders` |
 | Pharmacy owner | `cityhealth` | `/owner` |
-| Admin | `admin` | `/admin` |
+| Admin | `admin` (password `admin123`, created by the schema) | `/admin` |
 
 ### Production build
 
