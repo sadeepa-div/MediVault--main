@@ -28,6 +28,7 @@ import OwnerProfile from './pages/owner/Profile';
 import AdminDashboard from './pages/admin/Dashboard';
 import Approvals from './pages/admin/Approvals';
 import Users from './pages/admin/Users';
+import CreateAdmin from './pages/admin/CreateAdmin';
 
 const OWNER_LINKS = [
   { to: '/owner', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -42,6 +43,7 @@ const ADMIN_LINKS = [
   { to: '/admin', label: 'Sales analysis', icon: LayoutDashboard, end: true },
   { to: '/admin/approvals', label: 'Owner approvals', icon: BadgeCheck },
   { to: '/admin/users', label: 'Users', icon: UsersIcon },
+  { to: '/admin/create-account', label: 'Create admin account', icon: BadgeCheck },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell },
 ];
 
@@ -85,6 +87,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/register-pharmacy" element={<RegisterPharmacy />} />
+        <Route path="/register-admin" element={<CreateAdmin standalone />} />
         <Route path="/owner" element={<RequireRole role="owner"><DashboardLayout links={OWNER_LINKS} title="Pharmacy owner" /></RequireRole>}>
           <Route index element={<OwnerDashboard />} />
           <Route path="orders" element={<OwnerOrders />} />
@@ -98,6 +101,7 @@ export default function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="approvals" element={<Approvals />} />
           <Route path="users" element={<Users />} />
+          <Route path="create-account" element={<CreateAdmin />} />
           <Route path="notifications" element={<Notifications />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

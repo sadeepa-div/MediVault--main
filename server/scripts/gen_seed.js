@@ -7,7 +7,7 @@ const q = (v) => v === null || v === undefined ? 'NULL' : typeof v === 'number' 
 let rnd = 42; const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
 const out = [];
 out.push('-- Medi_vault seed data. Run after schema.sql:  mysql -u root -p medi_vault < database/seed.sql');
-out.push('-- Logins: admin/admin123 · owners (cityhealth, lifecare, wellness)/owner123, pending approval (greenleaf, medplus)/owner123 · customers (nimal, kasuni, ruwan)/user123');
+out.push('-- Logins: owners (cityhealth, lifecare, wellness)/owner123, pending approval (greenleaf, medplus)/owner123 · customers (nimal, kasuni, ruwan)/user123');
 out.push('SET NAMES utf8mb4;');
 out.push('USE medi_vault;');
 const O = h('owner123'), U = h('user123');
@@ -101,7 +101,6 @@ out.push(fb.map((f, i) => '(' + f.map(q).join(',') + `,DATE_SUB(NOW(), INTERVAL 
 out.push(`INSERT INTO notifications (user_id,type,message,link) VALUES
 (2,'order','New order #${oid - 1} received','/owner/orders'),
 (2,'stock','Vitamin C 1000 is running low (4 left)','/owner/inventory'),
-(2,'feedback','Ruwan Bandara left a 4★ review','/owner/feedback'),
-(1,'account','2 pharmacy owners are waiting for approval','/admin/approvals');`);
+(2,'feedback','Ruwan Bandara left a 4★ review','/owner/feedback');`);
 fs.writeFileSync(path.join(__dirname, '..', '..', 'database', 'seed.sql'), out.join('\n') + '\n');
 console.log('seed.sql written', med.length, 'medicines', orders.length, 'orders');

@@ -28,8 +28,9 @@ export function AuthProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const login = async (username, password) => {
+  const login = async (username, password, role) => {
     const { token, user: u } = await api('/auth/login', { method: 'POST', body: { username, password } });
+    if (role && u.role !== role) throw new Error('These credentials belong to a different account type. Select the matching account type to sign in.');
     setToken(token);
     setUser(u);
     refreshCart(u);

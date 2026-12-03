@@ -387,6 +387,9 @@ input[type='checkbox'], input[type='radio'] { width: auto; accent-color: var(--t
 .auth-form.center { align-items: center; text-align: center; }
 .auth-form > p { margin: 0; }
 .auth-form .notice { margin: 0; }
+.account-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-options .btn { flex: 1 0 auto; }
+.admin-account-fields { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .input-icon { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; color: var(--muted); }
 .input-icon:focus-within { border-color: var(--teal-500); box-shadow: 0 0 0 4px rgba(20, 184, 166, .12); }
 .input-icon input { border: none; box-shadow: none !important; padding: 13px 0; }

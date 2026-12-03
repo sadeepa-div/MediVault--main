@@ -78,9 +78,7 @@ Keep the SSH session open and visit `http://127.0.0.1:15000`. If the port is occ
 
 ### Database initialization and demo accounts
 
-MySQL runs the schema on an empty database volume. The schema creates the default administrator `admin` with password `admin123`, even without demo data. For an isolated local install, use those credentials to sign in. On a shared host, start only MySQL with `docker compose up -d --wait db` and use the database console below to replace the default administrator's `password_hash` with a bcrypt hash of a unique password before starting the app. Existing Docker volumes keep their current accounts and passwords because Compose initialization only runs on an empty volume.
-
-To use a separate private administrator, register a dedicated customer account through the app, then use the database console to promote it. Substitute its exact username and sign in again to receive a token with the admin role. You can then reject the default administrator account.
+MySQL runs the schema on an empty database volume. To create the first administrator, register a dedicated customer account through the app, then use the database console to promote it. Substitute its exact username and sign in again using the **Admin** account type. Existing Docker volumes keep their current accounts and passwords. If your database still has the former default administrator, reject that account after setting up a private administrator and rotate the JWT secret to invalidate old sessions.
 
 ```sh
 docker compose exec db env MYSQL_HISTFILE=/dev/null mysql -u medivault -p medi_vault
@@ -172,13 +170,12 @@ Open http://localhost:5173.
 
 ### Demo logins
 
-Use the **Customer**, **Pharmacy owner**, or **Use default admin account** button on the login page, then submit the form.
+Choose **Sign in**, select **Customer** or **Pharmacy owner**, then use the demo account button and submit the form. To register, choose **Sign up** and select the account type. Admin registration is public and new administrator accounts can sign in immediately.
 
 | Role | Username | Page |
 |---|---|---|
 | Customer | `nimal` | `/orders` |
 | Pharmacy owner | `cityhealth` | `/owner` |
-| Admin | `admin` (password `admin123`, created by the schema) | `/admin` |
 
 ### Production build
 

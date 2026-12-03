@@ -1,5 +1,5 @@
 -- Medi_vault seed data. Run after schema.sql:  mysql -u root -p medi_vault < database/seed.sql
--- Logins: admin/admin123 · owners (cityhealth, lifecare, wellness)/owner123, pending approval (greenleaf, medplus)/owner123 · customers (nimal, kasuni, ruwan)/user123
+-- Logins: owners (cityhealth, lifecare, wellness)/owner123, pending approval (greenleaf, medplus)/owner123 · customers (nimal, kasuni, ruwan)/user123
 SET NAMES utf8mb4;
 USE medi_vault;
 INSERT INTO users (id,role,username,email,password_hash,full_name,phone,birthday,id_no,address,status) VALUES
@@ -274,5 +274,4 @@ INSERT INTO feedback (user_id,pharmacy_id,medicine_id,rating,comment,created_at)
 INSERT INTO notifications (user_id,type,message,link) VALUES
 (2,'order','New order #70 received','/owner/orders'),
 (2,'stock','Vitamin C 1000 is running low (4 left)','/owner/inventory'),
-(2,'feedback','Ruwan Bandara left a 4★ review','/owner/feedback'),
-(1,'account','2 pharmacy owners are waiting for approval','/admin/approvals');
+(2,'feedback','Ruwan Bandara left a 4★ review','/owner/feedback');

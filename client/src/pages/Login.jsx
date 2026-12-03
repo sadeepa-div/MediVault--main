@@ -4,10 +4,25 @@ import { User, Lock, ShieldCheck, Store, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
 
+const accounts = [
+  { role: 'customer', label: 'Customer', home: '/', signup: '/register', signupLabel: 'Create a customer account', demo: ['nimal', 'user123'] },
+  { role: 'owner', label: 'Pharmacy owner', home: '/owner', signup: '/register-pharmacy', signupLabel: 'Register a pharmacy', demo: ['cityhealth', 'owner123'] },
+  { role: 'admin', label: 'Admin', home: '/admin', signup: '/register-admin', signupLabel: 'Create admin account' },
+];
+
+function accountForPath(path) {
+  if (path === '/admin' || path?.startsWith('/admin/')) return accounts[2];
+  if (path === '/owner' || path?.startsWith('/owner/')) return accounts[1];
+  return accounts[0];
+}
+
 export default function Login() {
   const { login } = useAuth();
   const nav = useNavigate();
   const { state } = useLocation();
+  const from = state?.from;
+  const [mode, setMode] = useState('signin');
+  const [account, setAccount] = useState(() => accountForPath(from));
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,22 +31,23 @@ export default function Login() {
     e.preventDefault();
     setBusy(true); setError('');
     try {
-      const u = await login(form.username, form.password);
-      const from = state?.from;
-      const isAdminPage = from === '/admin' || from?.startsWith('/admin/');
-      nav(u.role === 'admin' ? (isAdminPage ? from : '/admin') : from || (u.role === 'owner' ? '/owner' : '/'));
+      await login(form.username, form.password, account.role);
+      nav(from && accountForPath(from).role === account.role ? from : account.home);
     } catch (err) { setError(err.message); }
     setBusy(false);
   };
 
-  const demo = (username, password) => setForm({ username, password });
+  const fillDemo = () => {
+    const [username, password] = account.demo;
+    setForm({ username, password });
+    setError('');
+  };
 
   return (
     <div className="auth">
       <div className="auth-art">
         <Logo light />
-        <h2>Welcome back.</h2>
-        <p>One login for customers, pharmacy owners and admins.</p>
+        <h2>Welcome to MediVault.</h2>
         <ul>
           <li><ShoppingBag size={18} /> Customers: search, order and track medicine</li>
           <li><Store size={18} /> Owners: manage orders, inventory and sales</li>
@@ -39,25 +55,44 @@ export default function Login() {
         </ul>
       </div>
       <div className="auth-form-wrap">
-        <form className="auth-form" onSubmit={submit}>
-          <h1>Log in</h1>
-          <p className="muted">Enter your username or email and password.</p>
-          {error && <div className="notice error">{error}</div>}
-          <label className="input-icon"><User size={18} /><input placeholder="Username or email" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required /></label>
-          <label className="input-icon"><Lock size={18} /><input type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
-          <button className="btn lg block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
-          <div className="demo">
-            <button type="button" disabled={busy} onClick={() => { demo('admin', 'admin123'); setError(''); }}>
-              Use default admin account
-            </button>
+        <div className="auth-form">
+          <div className="account-options" role="group" aria-label="Account action">
+            <button type="button" className={`btn ${mode === 'signin' ? '' : 'outline'}`} aria-pressed={mode === 'signin'} disabled={busy} onClick={() => setMode('signin')}>Sign in</button>
+            <button type="button" className={`btn ${mode === 'signup' ? '' : 'outline'}`} aria-pressed={mode === 'signup'} disabled={busy} onClick={() => setMode('signup')}>Sign up</button>
           </div>
-          <p className="muted small center">New here? <Link className="link" to="/register">Create a customer account</Link> or <Link className="link" to="/register-pharmacy">register a pharmacy</Link></p>
-          <div className="demo">
-            <span>Demo accounts</span>
-            <button type="button" onClick={() => demo('nimal', 'user123')}>Customer</button>
-            <button type="button" onClick={() => demo('cityhealth', 'owner123')}>Pharmacy owner</button>
+          <div className="account-options" role="group" aria-label="Account type">
+            {accounts.map((option) => (
+              <button key={option.role} type="button" className={`btn ${account === option ? '' : 'outline'}`} aria-pressed={account === option} disabled={busy} onClick={() => {
+                if (account === option) return;
+                setAccount(option);
+                setForm({ username: '', password: '' });
+                setError('');
+              }}>{option.label}</button>
+            ))}
           </div>
-        </form>
+          {mode === 'signin' ? (
+            <form className="auth-form" onSubmit={submit}>
+              {from === '/admin/create-account' && account.role === 'admin' && (
+                <p className="muted">Sign in as an existing administrator to create another admin account.</p>
+              )}
+              {error && <div className="notice error" role="alert">{error}</div>}
+              <label className="input-icon"><User size={18} /><input aria-label="Username or email" autoComplete="username" placeholder="Username or email" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required /></label>
+              <label className="input-icon"><Lock size={18} /><input aria-label="Password" autoComplete="current-password" type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
+              <button className="btn lg block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+              {account.demo && (
+                <div className="demo">
+                  <button type="button" disabled={busy} onClick={fillDemo}>
+                    Use demo {account.label.toLowerCase()} account
+                  </button>
+                </div>
+              )}
+            </form>
+          ) : (
+            <>
+              <Link className="btn lg block" to={account.signup}>{account.signupLabel}</Link>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
