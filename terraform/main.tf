@@ -63,7 +63,7 @@ resource "azurerm_network_security_group" "medivault" {
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
-    destination_port_range     = "5000"
+    destination_port_range     = "80"
     source_address_prefix      = var.allowed_ip
     destination_address_prefix = "*"
   }

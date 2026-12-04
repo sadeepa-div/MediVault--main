@@ -24,6 +24,6 @@ output "ssh_command" {
 }
 
 output "application_url" {
-  description = "MediVault application URL after deployment"
-  value       = "http://${azurerm_public_ip.medivault.ip_address}:5000"
+  description = "MediVault application URL through Nginx"
+  value       = "http://${azurerm_public_ip.medivault.ip_address}"
 }
