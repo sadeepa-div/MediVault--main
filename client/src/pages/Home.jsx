@@ -50,7 +50,7 @@ export default function Home() {
             <div className="float-card fc2"><Store size={20} /><div><b>{pharmacies.length} pharmacies</b><span>Verified by our team</span></div></div>
             <div className="float-card fc3"><Star size={20} fill="#f59e0b" color="#f59e0b" /><div><b>{avgRating} average rating</b><span>From real customers</span></div></div>
             <div className="hero-cross">
-              <svg viewBox="0 0 200 200"><defs><linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2dd4bf" /><stop offset="1" stopColor="#0f766e" /></linearGradient></defs><rect x="10" y="10" width="180" height="180" rx="48" fill="url(#hc)" /><path d="M80 45h40v35h35v40h-35v35H80v-35H45V80h35z" fill="#ff0000" /></svg>
+              <svg viewBox="0 0 200 200"><defs><linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2dd4bf" /><stop offset="1" stopColor="#0f766e" /></linearGradient></defs><rect x="10" y="10" width="180" height="180" rx="48" fill="url(#hc)" /><path d="M80 45h40v35h35v40h-35v35H80v-35H45V80h35z" fill="#fff" /></svg>
             </div>
           </div>
         </div>
