@@ -31,8 +31,16 @@
         - schema.sql
         - seed.sql
         - medicine-images.sql
-    - name: Copy Docker Compose configuration
-      ansible.builtin.copy:
+
+    - name: Validate application image version
+      ansible.builtin.assert:
+        that:
+          - medivault_image is defined
+          - medivault_image is match('^prabhathb1110/medivault:[0-9]+$')
+        fail_msg: "A valid version-specific image is required."
+
+    - name: Generate Docker Compose configuration
+      ansible.builtin.template:
         src: templates/compose.yaml.j2
         dest: "{{ deploy_dir }}/compose.yaml"
         mode: '0640'

@@ -118,9 +118,10 @@ pipeline {
                 sh '''
                     cd ansible
 
-                    ansible-playbook \
-                    -i /home/user/MediVault/MediVault--main/ansible/inventory.ini \
-                    deploy-medivault.yml
+                   ansible-playbook \
+-i /home/user/MediVault/MediVault--main/ansible/inventory.ini \
+deploy-medivault.yml \
+-e "medivault_image=$DOCKERHUB_REPO:$BUILD_NUMBER"
                 '''
             }
         }
