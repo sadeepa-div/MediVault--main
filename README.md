@@ -89,7 +89,7 @@ UPDATE users SET role = 'admin'
 WHERE username = 'your-admin-username' AND role = 'customer' AND status = 'approved';
 ```
 
-For an isolated local demo with a fresh project and volume, use `docker compose -f compose.yaml -f compose.demo.yaml up -d --build --wait`. The demo files run after the schema in filename order. They install sample data, public passwords for privileged and regular accounts, and photo references. Those credentials only work if the database contains matching accounts.
+For an isolated local demo with a fresh project and volume, use `docker compose -f compose.yaml -f compose.demo.yaml up -d --build --wait`. The demo files run after the schema in filename order. They install sample data, public passwords for privileged and regular accounts, and photo references. The login page retains its demo buttons. Those credentials only work if the database contains matching accounts.
 
 If an existing database came from the original Docker setup, assume it contains the demo accounts. Review `admin`, `cityhealth`, `lifecare`, `wellness`, `greenleaf`, `medplus`, `nimal`, `kasuni`, and `ruwan` before using it on the shared host. Use the database console to set `status = 'rejected'` for confirmed demo accounts, or replace their password hashes with bcrypt hashes of unique passwords if the accounts are still needed. Create a private admin account and rotate the JWT secret so any existing demo tokens stop working. Omitting the demo override affects future initialization only. Existing rows remain in place.
 
@@ -170,7 +170,7 @@ Open http://localhost:5173.
 
 ### Demo logins
 
-Choose **Sign in**, select your account type, and enter your credentials. To register, choose **Sign up** and select the account type. Admin registration is public and new administrator accounts can sign in immediately.
+Choose **Sign in**, select **Customer** or **Pharmacy owner**, then use the demo account button and submit the form. To register, choose **Sign up** and select the account type. Admin registration is public and new administrator accounts can sign in immediately.
 
 | Role | Username | Page |
 |---|---|---|
@@ -207,3 +207,4 @@ screenshots/   screenshots of the main pages
 - Prices are in Sri Lankan rupees (Rs.) and the ID number is treated as a NIC number. Both are easy to change.
 - Medicines without an uploaded photo show a coloured illustration based on their category.
 - Delivery is free. There is no delivery fee or courier tracking yet.
+Jenkins CI/CD integration enabled.

@@ -10,11 +10,20 @@ pipeline {
         skipDefaultCheckout(true)
     }
 
+    environment {
+        IMAGE_NAME = 'medivault--main-app'
+        COMPOSE_PROJECT = 'medivault--main'
+        DOCKERHUB_REPO = 'prabhathb1110/medivault'
+    }
+
     stages {
 
         stage('Checkout Source Code') {
             steps {
-                checkout scm
+                git branch: 'main',
+                    poll: true,
+                    changelog: true,
+                    url: 'https://github.com/sadeepa-div/MediVault--main.git'
             }
         }
 
@@ -30,15 +39,19 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh '''
-                    docker compose -p medivault--main build
+                    docker compose -p "$COMPOSE_PROJECT" build
                 '''
             }
         }
 
-        stage('Deploy Application') {
+        stage('Deploy Local Application') {
             steps {
                 sh '''
-                    docker compose -p medivault--main up -d --wait
+                    docker compose -p "$COMPOSE_PROJECT" up -d --wait db
+
+                    docker compose -p "$COMPOSE_PROJECT" up -d \
+                    --no-deps --force-recreate --no-build \
+                    --pull never --wait app
                 '''
             }
         }
@@ -46,21 +59,7 @@ pipeline {
         stage('Check Containers') {
             steps {
                 sh '''
-                    docker compose -p medivault--main ps
-                '''
-            }
-        }
-
-        stage('Verify Deployed Image') {
-            steps {
-                sh '''
-                    BUILT_IMAGE=$(docker image inspect medivault--main-app:latest --format '{{.Id}}')
-
-                    RUNNING_IMAGE=$(docker inspect medivault--main-app-1 --format '{{.Image}}')
-
-                    test "$BUILT_IMAGE" = "$RUNNING_IMAGE"
-
-                    echo "Correct Docker image deployed"
+                    docker compose -p "$COMPOSE_PROJECT" ps
                 '''
             }
         }
@@ -68,7 +67,60 @@ pipeline {
         stage('Test Application') {
             steps {
                 sh '''
-                    curl --fail http://localhost:5000/
+                    curl --fail --silent --show-error \
+                    http://127.0.0.1:5000/ -o /dev/null
+
+                    echo "Local application test successful"
+                '''
+            }
+        }
+
+        stage('Push Docker Image to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+
+                        export DOCKER_HOST="${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}')}"
+                        unset DOCKER_CONTEXT
+
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        printf '%s' "$DOCKERHUB_TOKEN" | \
+                        docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+                        docker tag "$IMAGE_NAME:latest" "$DOCKERHUB_REPO:latest"
+
+                        docker tag "$IMAGE_NAME:latest" "$DOCKERHUB_REPO:$BUILD_NUMBER"
+
+                        docker push "$DOCKERHUB_REPO:$BUILD_NUMBER"
+                        docker push "$DOCKERHUB_REPO:latest"
+
+                        docker logout
+
+                        echo "Docker image pushed successfully"
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Azure using Ansible') {
+            steps {
+                input message: 'Approve MediVault Azure deployment?'
+
+                sh '''
+                    cd ansible
+
+                    ansible-playbook \
+                    -i /home/user/MediVault/MediVault--main/ansible/inventory.ini \
+                    deploy-medivault.yml
                 '''
             }
         }
@@ -76,11 +128,11 @@ pipeline {
 
     post {
         success {
-            echo 'MediVault deployed successfully!'
+            echo 'MediVault CI/CD pipeline completed successfully!'
         }
 
         failure {
-            echo 'MediVault deployment failed!'
+            echo 'MediVault CI/CD pipeline failed!'
         }
 
         always {

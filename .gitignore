@@ -5,3 +5,34 @@ dist/
 !.env.example
 server/uploads/*
 !server/uploads/.gitkeep
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Ansible
+ansible/inventory.ini
+*.retry
+
+# SSH keys
+*.pem
+*.key
+
+# Jenkins
+agent.jar
+
+# Temporary files
+*.swp
+*.swonode_modules/
+dist/
+.env
+.env.*
+!.env.example
+server/uploads/*
+!server/uploads/.gitkeep

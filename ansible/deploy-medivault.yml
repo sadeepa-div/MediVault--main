@@ -1,0 +1,90 @@
+---
+- name: Deploy MediVault Application
+  hosts: medivault
+  become: true
+
+  vars:
+    deploy_dir: /opt/medivault
+
+  tasks:
+
+    - name: Create deployment directory
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Create database directory
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}/database"
+        state: directory
+        mode: '0755'
+
+    - name: Copy database SQL files
+      ansible.builtin.copy:
+        src: "../database/{{ item }}"
+        dest: "{{ deploy_dir }}/database/{{ item }}"
+        mode: '0644'
+      loop:
+        - schema.sql
+        - seed.sql
+        - medicine-images.sql
+    - name: Copy Docker Compose configuration
+      ansible.builtin.copy:
+        src: templates/compose.yaml.j2
+        dest: "{{ deploy_dir }}/compose.yaml"
+        mode: '0640'
+
+    - name: Check environment file
+      ansible.builtin.stat:
+        path: "{{ deploy_dir }}/.env"
+      register: env_file
+
+    - name: Ensure environment file exists
+      ansible.builtin.assert:
+        that:
+          - env_file.stat.exists
+        fail_msg: "Create the secure .env file before deployment."
+
+    - name: Validate Docker Compose configuration
+      ansible.builtin.command:
+        cmd: docker compose config --quiet
+        chdir: "{{ deploy_dir }}"
+      changed_when: false
+      no_log: true
+
+    - name: Pull Docker images
+      ansible.builtin.command:
+        cmd: docker compose pull
+        chdir: "{{ deploy_dir }}"
+
+    - name: Start MediVault containers
+      ansible.builtin.command:
+        cmd: docker compose up -d --no-build --wait
+        chdir: "{{ deploy_dir }}"
+
+    - name: Check running containers
+      ansible.builtin.command:
+        cmd: docker compose ps
+        chdir: "{{ deploy_dir }}"
+      register: container_status
+      changed_when: false
+
+    - name: Display container status
+      ansible.builtin.debug:
+        var: container_status.stdout_lines
+
+    - name: Test MediVault application
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5000/
+        status_code: 200
+      register: app_test
+      retries: 10
+      delay: 5
+      until: app_test.status | default(0) == 200
+
+    - name: Display deployment success
+      ansible.builtin.debug:
+        msg: "MediVault deployed successfully on Azure!"
