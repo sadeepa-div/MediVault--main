@@ -31,7 +31,7 @@ export default function Home() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <span className="pill-tag"><ShieldCheck size={14} /> Verified pharmacies only</span>
-            <h1>Your medicine, <span className="grad">found and delivered</span> in minutes.</h1>
+            <h1>Your medicine, <span className="grad">found and delivered</span> in minutes</h1>
             <p>Search every pharmacy near you at once. See who has it in stock, compare prices, and order with the payment method that suits you.</p>
             <form className="hero-search" onSubmit={(e) => { e.preventDefault(); nav(`/medicines?q=${encodeURIComponent(q)}`); }}>
               <Search size={20} />
