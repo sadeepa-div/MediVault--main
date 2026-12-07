@@ -34,6 +34,7 @@ resource "azurerm_public_ip" "medivault" {
   resource_group_name = azurerm_resource_group.medivault.name
   allocation_method   = "Static"
   sku                 = "Standard"
+  domain_name_label   = "medivault"
 }
 
 
@@ -64,7 +65,7 @@ resource "azurerm_network_security_group" "medivault" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "80"
-    source_address_prefix      = var.allowed_ip
+    source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
 }
