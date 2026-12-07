@@ -5,8 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
 
 const accounts = [
-  { role: 'customer', label: 'Customer', home: '/', signup: '/register', signupLabel: 'Create a customer account' },
-  { role: 'owner', label: 'Pharmacy owner', home: '/owner', signup: '/register-pharmacy', signupLabel: 'Register a pharmacy' },
+  { role: 'customer', label: 'Customer', home: '/', signup: '/register', signupLabel: 'Create a customer account', demo: ['nimal', 'user123'] },
+  { role: 'owner', label: 'Pharmacy owner', home: '/owner', signup: '/register-pharmacy', signupLabel: 'Register a pharmacy', demo: ['cityhealth', 'owner123'] },
   { role: 'admin', label: 'Admin', home: '/admin', signup: '/register-admin', signupLabel: 'Create admin account' },
 ];
 
@@ -35,6 +35,12 @@ export default function Login() {
       nav(from && accountForPath(from).role === account.role ? from : account.home);
     } catch (err) { setError(err.message); }
     setBusy(false);
+  };
+
+  const fillDemo = () => {
+    const [username, password] = account.demo;
+    setForm({ username, password });
+    setError('');
   };
 
   return (
@@ -73,6 +79,13 @@ export default function Login() {
               <label className="input-icon"><User size={18} /><input aria-label="Username or email" autoComplete="username" placeholder="Username or email" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required /></label>
               <label className="input-icon"><Lock size={18} /><input aria-label="Password" autoComplete="current-password" type="password" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
               <button className="btn lg block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+              {account.demo && (
+                <div className="demo">
+                  <button type="button" disabled={busy} onClick={fillDemo}>
+                    Use demo {account.label.toLowerCase()} account
+                  </button>
+                </div>
+              )}
             </form>
           ) : (
             <>
